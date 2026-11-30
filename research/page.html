@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>哥德尔公理实验室</title><meta name="description" content="切换哥德尔本体论证明的假定，比较推论、复算模型，探索模态坍缩与局部矛盾。">
+<style>
+:root{--paper:#f8f6ef;--ink:#202923;--line:#c8cec2;--pine:#1e5549;--pale:#dce9dd;--rust:#9c4727}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Source Sans 3",system-ui,sans-serif}a{color:var(--pine);text-underline-offset:.22em}header,main,footer{width:min(1120px,92%);margin:auto}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:15px 0}nav{display:flex;gap:1.1rem;font-size:.86rem}nav a{text-decoration:none}header b{font-family:Georgia,serif;font-size:1.2rem;color:var(--pine)}.hero{padding:clamp(36px,6vw,76px) 0 36px}.hero h1,h2,h3,summary{font-family:"STIX Two Text","Songti SC","Noto Serif CJK SC",serif}.hero h1{font-size:clamp(2.6rem,6.4vw,5.1rem);margin:0;line-height:1.15;letter-spacing:-.05em}.hero p{max-width:48em;margin:1.2rem 0 0;color:#47564c}.routes{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}button,select{font:inherit;color:inherit}button{border:1px solid #89988a;background:transparent;border-radius:4px;padding:.42rem .8rem;cursor:pointer}button[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}button:hover,select:hover{outline:1px solid var(--pine)}:focus-visible{outline:3px solid #b26836;outline-offset:3px}.lab{display:grid;grid-template-columns:minmax(245px,.82fr) minmax(0,1.95fr);border:1px solid #aeb8ab;background:#fffdf7}.controls,.result{padding:clamp(18px,2.6vw,36px)}.controls{border-right:1px solid var(--line);background:#eeefe6}.controls label{display:block;margin:.45em 0}.field{display:block;font-weight:650;margin:0 0 .3rem}select{padding:.32rem;max-width:100%;background:#fffdf8;border:1px solid #a6aea3;border-radius:3px}fieldset{border:0;padding:0;margin:1.2em 0}legend{font-weight:650}input{accent-color:var(--pine);width:1em;height:1em}.result h2,.controls h2{margin:0 0 .8rem;font-size:1.45rem}.result h3{margin:.8rem 0 .4rem}.status{border-left:3px solid var(--pine);padding:.4rem .9rem;margin-bottom:.8rem;background:#f0f5ed}.status strong{font-size:1.28rem}.status small{display:block}.worlds{display:flex;align-items:center;gap:.6rem;margin:.8em 0}.worlds button{min-width:4.5rem}.worlds button[aria-pressed=true]{background:var(--pine)}.readings{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:.8em 0}.readings div{background:#f9faf3;padding:.7em}.readings b{display:block;font:600 1.5rem Georgia,serif}.yes{color:var(--pine)}.no{color:var(--rust)}small,.hint{color:#536153;font-size:.88rem}.hint{margin:.55rem 0}.notes{padding:2.5rem 0}.notes h2{font-size:2rem;margin:0 0 .6rem}details{border-bottom:1px solid var(--line);padding:1em 0}details p{max-width:53em}summary{cursor:pointer;font-weight:bold;font-size:1.18rem;color:var(--pine)}.tablewrap{overflow-x:auto}table{border-collapse:collapse}th,td{padding:.4rem .7rem;border-bottom:1px solid var(--line);text-align:left}footer{border-top:1px solid var(--line);padding:1.2rem 0;margin-bottom:1rem}footer a{margin-right:1rem}[hidden]{display:none!important}@media(max-width:720px){.lab{grid-template-columns:1fr}.controls{border-right:0;border-bottom:1px solid var(--line)}.readings div{padding:.45em}.controls fieldset{display:flex;flex-wrap:wrap;gap:.3rem .85rem}.controls label{margin:.2rem 0}nav{gap:.6rem}header{gap:.5rem}.hero{padding-top:36px}}
+</style>
+<header><b>◇ / □</b><nav aria-label="主导航"><a href="#lab">模型实验</a><a href="#notes">推导手册</a><a href="https://github.com/wanglu2016/godel-axiom-lab">GitHub ↗</a></nav></header>
+<main><section class="hero"><h1>哥德尔公理实验室</h1><p>假如“必然存在”不再是一种正面性质，上帝还有可能存在吗？选一组假定，在不同的可能世界里查看答案，再沿着推导追问结论来自哪一步。</p></section>
+<section id="lab" aria-label="模型实验"><div class="routes" id="presets" aria-label="常用假定"></div>
+<div class="lab"><section class="controls"><h2>选择假定</h2><label for="mode" class="field">本质与必然存在</label><select id="mode"><option value="original">哥德尔的原始本质</option><option value="scott">斯科特的本质</option><option value="filtered">NE 只检查可能有实例的本质</option></select><fieldset><legend>要求成立的公理</legend><div id="checks"></div></fieldset><label for="shape" class="field">可达世界 · 恒定个体域</label><select id="shape"><option value="2">两个世界，每处一个实体</option><option value="1">一个世界，一个实体</option></select><p class="hint">撤销勾选表示允许公理取真或假。每个世界都可抵达其余世界及自身。</p></section>
+<section class="result"><h2>查看一个可能世界</h2><div class="status" role="status" id="status"></div><div id="witness"><label for="model">选择一组正面性判定　</label><select id="model"></select>
+<div class="worlds" id="worlds" aria-label="选择当前世界"></div><div class="readings" id="readings"></div><p id="reason"></p><p id="profile" class="hint"></p></div><p class="hint" id="limit"></p><a href="#notes" id="proof">阅读推导 ↓</a></section></div>
+<noscript>请启用 JavaScript 以切换模型。下方各条推导可直接阅读。</noscript></section>
+<section id="notes" class="notes"><h2>推导手册</h2><!--NOTES--></section></main>
+<footer><a href="https://github.com/wanglu2016/godel-axiom-lab/blob/main/Formal.lean">Lean 证明</a><a href="https://github.com/wanglu2016/godel-axiom-lab/blob/main/lp.py">LP 实验代码</a><a href="https://doi.org/10.1007/s00605-025-02078-x">2025 年原论文</a></footer>
+<script>
+"use strict";
+const data=/*MODEL_DATA*/null;
+const el=id=>document.getElementById(id);
+const names=["性质与其否定恰一正面","正面性沿必然蕴涵传递","神性本身正面","正面性跨世界稳定","必然存在性正面"];
+const presets=[
+ ["移除 A5","original",15,2,2],["移除 A1","original",30,2,3],["原始本质＋五公理","original",31,2,1],
+ ["斯科特修订","scott",31,1,4],["只改 NE","filtered",31,1,5]
+];
+const worlds=["甲","乙"];
+let matches=[],current=0;
+function button(text,click){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=click;return b}
+function makeOption(value,text){const o=document.createElement("option");o.value=value;o.textContent=text;return o}
+names.forEach((name,i)=>{const label=document.createElement("label"),box=document.createElement("input");box.type="checkbox";box.checked=i<4;box.onchange=refresh;label.append(box,` A${i+1}　${name}`);el("checks").append(label)});
+const boxes=Array.from(el("checks").querySelectorAll("input"));
+presets.forEach(([title,mode,mask,count])=>el("presets").append(button(title,()=>{el("mode").value=mode;el("shape").value=count;boxes.forEach((box,i)=>box.checked=Boolean(mask&(1<<i)));refresh()})));
+function refresh(){
+ const n=Number(el("shape").value),mode=el("mode").value,mask=boxes.reduce((a,b,i)=>a+(b.checked?(1<<i):0),0);
+ const rows=data[n][mode];matches=rows.filter(r=>(r[0]&mask)===mask);current=0;
+ const number=document.createElement("strong");number.textContent=`${matches.length} 组符合假定`;
+ const detail=document.createElement("small");detail.textContent=`共检查 ${rows.length} 组正面性赋值 · ${n} 个有标号的世界 · ${1<<n} 种性质`;
+ el("status").replaceChildren(number,detail);el("witness").hidden=!matches.length;
+ el("limit").textContent=matches.length?"这些计数仅适用于所选规模；一个反模型足以反驳一般结论。":"这个规模没有满足条件的模型。能否排除所有规模，需要查看一般证明。";
+ const preset=presets.findIndex(p=>p[1]===mode&&p[2]===mask);
+ [...el("presets").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===preset&&presets[i][3]===n)));
+ el("proof").href=preset<0?"#note-0":"#note-"+presets[preset][4];
+ el("model").replaceChildren(...matches.map((_,i)=>makeOption(i,`模型 ${i+1}`)));
+ if(matches.length) show();
+}
+function show(){
+ const n=Number(el("shape").value),row=matches[Number(el("model").value)],god=row[1],ne=row[2];
+ el("worlds").replaceChildren(...worlds.slice(0,n).map((w,i)=>{const b=button(w+"世界",()=>{current=i;show()});b.setAttribute("aria-pressed",String(i===current));return b}));
+ const actual=Boolean(god&(1<<current)), possible=god!==0, necessary=god===(1<<n)-1;
+ el("readings").replaceChildren(...[["此处存在",actual],["可能存在 ◇",possible],["必然存在 □",necessary]].map(([label,flag])=>{const d=document.createElement("div"),b=document.createElement("b");b.textContent=flag?"真":"假";b.className=flag?"yes":"no";d.append(label,b);return d}));
+ const godWorlds=worlds.slice(0,n).filter((_,i)=>god&(1<<i));
+ el("reason").textContent=(godWorlds.length?"有神性实体的世界："+godWorlds.join("、")+"。":"每个世界都缺少神性实体。")+" 当前唯一实体的 NE 取"+((ne&(1<<current))?"真。":"假。");
+ const propName=p=>n===1?["处处假","处处真"][p]:["处处假","只在甲为真","只在乙为真","处处真"][p];
+ const positive=Array.from({length:1<<n},(_,p)=>p).filter(p=>row[3][current]&(1<<p)).map(propName);
+ el("profile").textContent="当前判为正面的性质："+(positive.join("、")||"无")+"。";
+}
+function reveal(){const target=document.getElementById(location.hash.slice(1));if(target?.tagName==="DETAILS")target.open=true}
+el("proof").addEventListener("click",()=>{const target=document.querySelector(el("proof").hash);if(target)target.open=true});
+el("mode").onchange=refresh;el("shape").onchange=refresh;el("model").onchange=show;window.addEventListener("hashchange",reveal);refresh();reveal();
+</script></html>

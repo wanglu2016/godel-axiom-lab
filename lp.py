@@ -1,0 +1,75 @@
+"""LP with material implication, two mutually accessible worlds and one entity."""
+from itertools import product
+from functools import lru_cache
+
+# F < B < T gives the LP conjunction (min) and disjunction (max).
+F, B, T = range(3)
+VALUES = (F, B, T)
+PROPS = tuple(product(VALUES, repeat=2))
+
+
+def neg(a):
+    return T - a
+
+
+def conditional(a, b):
+    return max(neg(a), b)
+
+
+def iff(a, b):
+    return min(conditional(a, b), conditional(b, a))
+
+
+@lru_cache(None)
+def inclusion(p, q):
+    return min(conditional(x, y) for x, y in zip(p, q))
+
+
+@lru_cache(None)
+def ess(p, w):
+    return min(conditional(q[w], inclusion(p, q)) for q in PROPS)
+
+
+NE = tuple(min(conditional(ess(p, w), min(p)) for p in PROPS) for w in range(2))
+
+
+def evaluate(positive):
+    """Tabulate a rigid but potentially glutty positivity predicate."""
+    god = tuple(min(conditional(positive[p], p[w]) for p in PROPS) for w in range(2))
+    axioms = {
+        "A1": min(iff(positive[tuple(map(neg, p))], neg(positive[p])) for p in PROPS),
+        "A2": min(conditional(min(positive[p], inclusion(p, q)), positive[q])
+                  for p in PROPS for q in PROPS),
+        "A3": positive[god],
+        "A4": min(conditional(v, v) for v in positive.values()),
+        "A5": positive[NE],
+    }
+    return axioms, god
+
+
+def verify():
+    axioms, god = evaluate(dict.fromkeys(PROPS, B))
+    assert min(axioms.values()) >= B and god == (B, B) and NE == (F, F)
+    assert all(ess((F, F), w) == T for w in range(2))
+    assert conditional(T, min(T, F)) == F and conditional(B, F) == B
+    # Exhaust every rigid table of nonclassical positivity, finding the least
+    # number of B entries compatible with all axioms and G = (B, B).
+    minimum = len(PROPS)
+    witness = dict.fromkeys(PROPS, B)
+    for values in product(VALUES, repeat=len(PROPS)):
+        gluts = values.count(B)
+        if gluts >= minimum:
+            continue
+        table = dict(zip(PROPS, values))
+        axioms, god = evaluate(table)
+        if min(axioms.values()) >= B and god == (B, B):
+            minimum, witness = gluts, table
+    return minimum, witness
+
+
+if __name__ == "__main__":
+    minimum, witness = verify()
+    print("Minimum B entries in P for G=(B,B):", minimum)
+    for prop, val in witness.items():
+        print("".join("FBT"[i] for i in prop), "FBT"[val])
+    print("A1..A5:", {a: "FBT"[v] for a, v in evaluate(witness)[0].items()})

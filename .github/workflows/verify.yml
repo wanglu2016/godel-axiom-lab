@@ -1,0 +1,16 @@
+name: Verify deductions and models
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce finite experiments and the published page
+        run: python3 build.py --check
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+      - name: Check the general theorems
+        run: ~/.elan/bin/lean -DwarningAsError=true Formal.lean
