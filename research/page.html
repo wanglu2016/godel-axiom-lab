@@ -8,8 +8,8 @@
 <main><section class="hero"><h1>哥德尔公理实验室</h1><p>假如“必然存在”不再是一种正面性质，上帝还有可能存在吗？选一组假定，在不同的可能世界里查看答案，再沿着推导追问结论来自哪一步。</p></section>
 <section id="lab" aria-label="模型实验"><div class="routes" id="presets" aria-label="常用假定"></div>
 <div class="lab"><section class="controls"><h2>选择假定</h2><label for="mode" class="field">本质与必然存在</label><select id="mode"><option value="original">哥德尔的原始本质</option><option value="scott">斯科特的本质</option><option value="filtered">NE 只检查可能有实例的本质</option></select><fieldset><legend>要求成立的公理</legend><div id="checks"></div></fieldset><label for="shape" class="field">可达世界 · 恒定个体域</label><select id="shape"><option value="2">两个世界，每处一个实体</option><option value="1">一个世界，一个实体</option></select><p class="hint">撤销勾选表示允许公理取真或假。每个世界都可抵达其余世界及自身。</p></section>
-<section class="result"><h2>查看一个可能世界</h2><div class="status" role="status" id="status"></div><div id="witness"><label for="model">选择一组正面性判定　</label><select id="model"></select>
-<div class="worlds" id="worlds" aria-label="选择当前世界"></div><div class="readings" id="readings"></div><p id="reason"></p><p id="profile" class="hint"></p></div><p class="hint" id="limit"></p><a href="#notes" id="proof">阅读推导 ↓</a></section></div>
+<section class="result"><h2>这组假定能推出什么？</h2><p id="theory"></p><div class="status" role="status" id="status"></div><div id="witness"><label for="model">选择一组正面性判定　</label><select id="model"></select>
+<div class="worlds" id="worlds" aria-label="选择当前世界"></div><div class="readings" id="readings"></div><p id="reason"></p><p id="profile" class="hint"></p></div><p id="aggregate"></p><p class="hint" id="limit"></p><a href="#notes" id="proof">阅读推导 ↓</a></section></div>
 <noscript>请启用 JavaScript 以切换模型。下方各条推导可直接阅读。</noscript></section>
 <section id="notes" class="notes"><h2>推导手册</h2><!--NOTES--></section></main>
 <footer><a href="https://github.com/wanglu2016/godel-axiom-lab/blob/main/Formal.lean">Lean 证明</a><a href="https://github.com/wanglu2016/godel-axiom-lab/blob/main/lp.py">LP 实验代码</a><a href="https://doi.org/10.1007/s00605-025-02078-x">2025 年原论文</a></footer>
@@ -21,6 +21,13 @@ const names=["性质与其否定恰一正面","正面性沿必然蕴涵传递","
 const presets=[
  ["移除 A5","original",15,2,2],["移除 A1","original",30,2,3],["原始本质＋五公理","original",31,2,1],
  ["斯科特修订","scott",31,1,4],["只改 NE","filtered",31,1,5]
+];
+const deductions=[
+ "由 A1–A4 可推出神性可能实现，且一切实体都缺少原始定义下的 NE。在完整性质域中，整个分量恰有一个神性位置。",
+ "每一性质都正面，包括空性质。因而在每个可达世界，均无神性实体。",
+ "这些假定不相容。NE 无法实现，而 A1、A2 与 A5 要求它可能实现。",
+ "每个可达世界都有神性实体，而且任何为真的命题都必然为真。",
+ "调整后的 NE 与斯科特的 NE 逐点等价，故每个可达世界都有神性实体，模态坍缩也随之成立。"
 ];
 const worlds=["甲","乙"];
 let matches=[],current=0;
@@ -37,6 +44,12 @@ function refresh(){
  el("status").replaceChildren(number,detail);el("witness").hidden=!matches.length;
  el("limit").textContent=matches.length?"这些计数仅适用于所选规模；一个反模型足以反驳一般结论。":"这个规模没有满足条件的模型。能否排除所有规模，需要查看一般证明。";
  const preset=presets.findIndex(p=>p[1]===mode&&p[2]===mask);
+ el("theory").textContent=preset<0?"自选组合。以下结果来自所选规模内的穷举，可逐个检查满足公理的模型。":deductions[preset];
+ const full=(1<<n)-1;
+ const classes=[["处处有神性实体",matches.filter(r=>r[1]===full).length],
+                ["仅部分世界有",matches.filter(r=>r[1]!==0&&r[1]!==full).length],
+                ["处处没有",matches.filter(r=>r[1]===0).length]];
+ el("aggregate").textContent=matches.length?"这一规模的全部模型："+classes.map(([label,count])=>label+" "+count+" 组").join("，")+"。":"";
  [...el("presets").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===preset&&presets[i][3]===n)));
  el("proof").href=preset<0?"#note-0":"#note-"+presets[preset][4];
  el("model").replaceChildren(...matches.map((_,i)=>makeOption(i,`模型 ${i+1}`)));
